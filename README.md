@@ -1,68 +1,110 @@
 # GeoMine Intelligence
 
-QGIS plugin for **monitoring and mapping mine reclamation / revegetation**. It turns satellite or UAV imagery plus field sample plots into block-level, auditable screening results: where vegetation recovered, which blocks lag, how reliable the data are, and which blocks need field follow-up.
+**GeoMine Intelligence** is an open-source QGIS plugin for monitoring and mapping mine reclamation, revegetation, and environmental conditions.
 
-> Results are **screening statistics** based on user-defined thresholds. They support, but do not replace, field verification or formal regulatory evaluation of reclamation success.
+It integrates satellite and UAV imagery with field sample plot data to produce block-level screening results, helping users identify vegetation changes, assess reclamation indicators, evaluate data quality, and prioritize areas for field verification.
 
-* QGIS 3.40 or newer (GDAL and NumPy ship with QGIS - nothing else to install)
-* License: GPL-2.0-or-later
-* Status: **experimental** (0.7.x). Developed and tested on QGIS 3.34 headless; see `docs/TESTING.md` for what still needs checking on 3.40 / 4.x and on Windows/macOS.
-* Region independent. Scoring weights/thresholds are never hard-coded: you supply them (see *Scoring profiles*).
+> **Important:** Results are screening statistics based on user-defined thresholds. They support, but do not replace, field verification or formal regulatory evaluation of reclamation success.
+
+## System Requirements
+
+- QGIS 3.40 or newer.
+- GDAL and NumPy available through the QGIS environment.
+- License: GPL-2.0-or-later.
+- Scoring thresholds and weights are configurable by users and are not hard-coded to a particular country or regulation.
 
 ## Workflow
 
-| Step | Tool (Processing Toolbox -> GeoMine Intelligence) | Purpose |
+| Step | Tool | Purpose |
 |---|---|---|
-| 0 | Create reclamation block register | Empty polygon layer with standard attributes (planting year, planned ha, vegetation type, land status...) |
-| 1 | Spectral indices *(dialog)* | NDVI, EVI, SAVI, NDMI, BSI, NDRE, NBR, FVC (Sentinel-2, Landsat 8/9) and VARI, GLI, ExG, TGI (UAV RGB) |
-| 1 | Apply cloud / quality mask | Sentinel-2 SCL, Landsat QA_PIXEL or custom mask -> NoData |
-| 1 | Temporal composite | Median / mean / max of several scenes + valid-observation count band |
-| 2 | Change maps | Delta, cover transition (gain / loss / persistent) and trend rasters |
-| 2 | Reclamation block analytics | Pixel statistics, quality flags, trend, target, status, priority, cohort summary, CSV + HTML report |
-| 3 | Field plot assessment | Survival %, stems/ha, health, species richness, height per block from sample plots |
-| 3 | Weighted block scoring | Combine all metrics with an editable JSON profile; HTML report |
+| 0 | Create reclamation block register | Create a polygon layer with standard reclamation attributes. |
+| 1 | Spectral indices | Calculate vegetation and surface indices from supported satellite and UAV imagery. |
+| 1 | Apply cloud / quality mask | Apply Sentinel-2 SCL, Landsat QA_PIXEL, or custom quality masks. |
+| 1 | Temporal composite | Generate median, mean, or maximum composites and valid-observation counts. |
+| 2 | Change maps | Generate change, cover transition, and trend rasters. |
+| 2 | Reclamation block analytics | Calculate pixel statistics, quality flags, trends, target attainment, status, and priorities. |
+| 3 | Field plot assessment | Aggregate survival, stem density, health, species richness, and height measurements by block. |
+| 3 | Weighted block scoring | Combine available metrics using an editable JSON scoring profile. |
 
-Every tool is a Processing algorithm: usable from the toolbox, **batch**, Graphical Modeler and PyQGIS (`processing.run("geomine:reclamation_analytics", {...})`). The GeoMine toolbar button opens a dashboard that walks through the steps.
+Processing algorithms are designed for use through the QGIS Processing Toolbox, including batch processing, Graphical Modeler, and PyQGIS workflows where supported.
 
-## Quick start (synthetic sample data)
+The GeoMine toolbar provides access to the plugin dashboard.
 
-1. Install the plugin; click the GeoMine icon -> **Load sample data**.
-2. *Cloud / quality mask*: index = `NDVI monitoring 2025`, quality layer = `SCL 2025`.
-3. *Reclamation block analytics*: blocks, baseline `NDVI baseline 2023`, monitoring = masked raster, ID field `block_id`, planting-year field `plant_year`, planned area `planned_ha`, monitoring year 2025.
-4. *Field plot assessment* on that output with `field_plots` (match by `block_id`).
-5. *Weighted block scoring* with the bundled **illustrative** profile.
+## Quick Start
 
-The sample data are artificial (see `GeoMine_Intelligence/sample_data/README.txt`).
+GeoMine includes synthetic sample data for testing.
 
-## Key output fields
+1. Install and activate GeoMine Intelligence.
+2. Open the GeoMine interface and select **Load sample data**.
+3. Apply the cloud / quality mask using the supplied NDVI monitoring raster and SCL quality layer.
+4. Run Reclamation Block Analytics using the supplied reclamation blocks, baseline raster, and monitoring raster.
+5. Run Field Plot Assessment using the supplied field plot dataset.
+6. Run Weighted Block Scoring using the illustrative scoring profile.
 
-`base_*` / `curr_*` (baseline / monitoring): `mean, med, std, p10, p90` index statistics, `cov` % of valid pixels at/above the pixel threshold, `npx` valid pixels, `vpct` valid % of block.
+The bundled sample data are artificial and are intended for demonstration and testing, not actual reclamation evaluation.
 
-`gm_delta`, `gm_delta_med` change; `gm_trend` (Improving/Stable/Declining); `gm_target` (Meets/Below target); `gm_quality`; **`gm_status`** and **`gm_priority`** (OK, Monitor, Medium, High, Review); `gm_note`; `gm_area_ha`; `gm_lowcov_ha` (estimated area below the pixel threshold); `gm_age_yr`; `gm_real_pct` (mapped vs planned area).
+## Key Output Fields
 
-`fp_*` field plots: `nplots, planted, alive, surv_pct, surv_sd, dens_ha, health_pct, species_n, height_m, class, flag`.
-`sc_*` scoring: one score per component, `sc_final`, `sc_complete`, `sc_category`, `sc_pass`.
+### Reclamation analytics
 
-## Scoring profiles
+- `base_*` / `curr_*`: Baseline and monitoring pixel statistics.
+- `gm_delta`, `gm_delta_med`: Change statistics.
+- `gm_trend`: Vegetation or surface indicator trend.
+- `gm_target`: Target attainment based on configured thresholds.
+- `gm_quality`: Data quality information.
+- `gm_status`, `gm_priority`: Screening status and follow-up priority.
+- `gm_note`: Assessment notes.
+- `gm_area_ha`: Block area.
+- `gm_lowcov_ha`: Estimated area below the configured pixel threshold.
+- `gm_age_yr`: Reclamation age.
+- `gm_real_pct`: Mapped versus planned area percentage.
 
-Profiles are JSON files (`modules/profiles/`). `example_generic.json` is **illustrative only**. `template_country_matrix.json` is deliberately **incomplete**: fill in weights, bands and the minimum final score from the regulation or permit conditions that apply to you, and verify them against the official, current text. The tool refuses incomplete profiles and lists what is missing. See `docs/REGULATORY_NOTES.md`.
+### Field plot assessment
 
-## Limitations (please read)
+Fields prefixed with `fp_` include plot counts, planted and surviving plants, survival percentage, density, plant health, species richness, and height information.
 
-* Vegetation indices cannot measure survival, stem density, species or plant health. Use field plots (or UAV tree counting - planned) for those.
-* High NDVI may come from grass/cover crops rather than planted trees; compare with planting records and field observations.
-* Compare like with like: same index, similar season and sensor. Mask or composite cloudy scenes first.
-* `gm_lowcov_ha` assumes valid pixels represent the whole block.
-* Rasters must be file based and north-up. Pixel membership uses the pixel-centre rule, so a block smaller than a pixel has no pixels.
-* The spectral engine currently enables GDAL exceptions process-wide (see `docs/RELEASE_CHECKLIST.md`).
+### Weighted scoring
 
-## Development
+Fields prefixed with `sc_` contain component scores, final score, completeness, category, and pass indicators.
 
-```
-python scripts/make_sample_data.py          # regenerate synthetic sample data
-pytest -q tests                             # needs GDAL + NumPy; QGIS tests run when PyQGIS is available
-python scripts/build_plugin_zip.py --dev    # installable test ZIP in dist/
-python scripts/build_plugin_zip.py          # release ZIP (refuses placeholder metadata)
-```
+## Scoring Profiles
 
-Contributions and issues are welcome; please include QGIS version, OS and a small data sample.
+Scoring profiles are configurable JSON files.
+
+Bundled profiles are illustrative examples or templates. They must not be interpreted as official regulatory standards.
+
+Users are responsible for defining and verifying thresholds, weights, scoring bands, and minimum scores against applicable regulations and permit requirements.
+
+Incomplete scoring profiles should be completed before being used for assessment.
+
+## Limitations
+
+- Vegetation indices cannot independently measure plant survival, stem density, species composition, or plant health. Field plots or other suitable field measurements are required.
+- High NDVI values may represent grass or cover crops rather than planted trees.
+- Compare similar seasons, sensors, and index configurations when evaluating temporal changes.
+- Cloudy scenes should be masked or composited before interpretation.
+- Estimated low-coverage area depends on the representativeness of valid pixels.
+- Raster processing has data and grid requirements; consult the plugin interface and processing feedback for applicable constraints.
+- Pixel-based statistics may differ from vector area calculations because of rasterization and pixel membership rules.
+- Remote-sensing results are screening indicators and do not independently establish ecological reclamation success or regulatory compliance.
+
+## Development and Contributions
+
+Contributions, bug reports, and suggestions are welcome.
+
+Please include the following when reporting an issue:
+
+- QGIS version.
+- Operating system.
+- GeoMine Intelligence version.
+- Processing algorithm and steps involved.
+- Error messages or logs.
+- A small sample dataset where possible.
+
+Report issues through the project's GitHub issue tracker:
+
+https://github.com/sylpurnama/GeoMine_Intelligence/issues
+
+## License
+
+GeoMine Intelligence is distributed under the GNU General Public License v2.0 or later (GPL-2.0-or-later).
