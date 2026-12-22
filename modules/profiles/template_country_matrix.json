@@ -1,0 +1,20 @@
+{
+  "name": "Template for a national/permit reclamation matrix (INCOMPLETE - fill before use)",
+  "version": "0.1",
+  "illustrative": false,
+  "source": "Fill in from the regulation that applies to your permit and land status (for example the revegetation criteria and weighting matrices of the applicable ministerial decree). Verify against the official, current text. Do not use unverified numbers.",
+  "min_final_score": null,
+  "categories": [],
+  "components": [
+    {"id": "planted_area", "label": "Planted area vs plan", "metric": "gm_real_pct", "weight": null,
+     "scoring": {"type": "bands", "bands": []}},
+    {"id": "survival", "label": "Plant survival (%)", "metric": "fp_surv_pct", "weight": null,
+     "scoring": {"type": "bands", "bands": []}},
+    {"id": "density", "label": "Plants per hectare", "metric": "fp_dens_ha", "weight": null,
+     "scoring": {"type": "ratio_to_target", "target": null}},
+    {"id": "composition", "label": "Species composition (richness)", "metric": "fp_species_n", "weight": null,
+     "scoring": {"type": "bands", "bands": []}},
+    {"id": "health", "label": "Plant health (%)", "metric": "fp_health_pct", "weight": null,
+     "scoring": {"type": "bands", "bands": []}}
+  ]
+}

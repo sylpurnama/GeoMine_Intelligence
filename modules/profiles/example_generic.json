@@ -1,0 +1,24 @@
+{
+  "name": "Generic example (illustrative only)",
+  "version": "1.0",
+  "illustrative": true,
+  "source": "Illustrative values for demonstrating the workflow. This is NOT a regulatory matrix. Replace weights and thresholds with those required by your permit or regulation.",
+  "min_final_score": 60,
+  "categories": [
+    {"min": 80, "label": "Good"},
+    {"min": 60, "label": "Moderate"},
+    {"min": 0, "label": "Poor"}
+  ],
+  "components": [
+    {"id": "survival", "label": "Plant survival (%)", "metric": "fp_surv_pct", "weight": 30,
+     "scoring": {"type": "bands", "bands": [{"min": 80, "score": 100}, {"min": 60, "score": 70}, {"min": 0, "score": 30}]}},
+    {"id": "density", "label": "Alive stems per ha vs target", "metric": "fp_dens_ha", "weight": 20,
+     "scoring": {"type": "ratio_to_target", "target": 625}},
+    {"id": "health", "label": "Healthy share of living plants (%)", "metric": "fp_health_pct", "weight": 15,
+     "scoring": {"type": "linear", "zero_at": 40, "full_at": 90}},
+    {"id": "cover", "label": "Vegetated cover from imagery (%)", "metric": "curr_cov", "weight": 25,
+     "scoring": {"type": "linear", "zero_at": 20, "full_at": 80}},
+    {"id": "trend", "label": "Index change since baseline", "metric": "gm_delta", "weight": 10,
+     "scoring": {"type": "linear", "zero_at": -0.05, "full_at": 0.20}}
+  ]
+}

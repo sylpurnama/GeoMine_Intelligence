@@ -1,0 +1,42 @@
+[general]
+name=GeoMine Intelligence
+qgisMinimumVersion=3.40
+description=Mining reclamation and revegetation monitoring using satellite imagery, spectral indices, change detection, and block-level screening analytics.
+version=0.7.0
+author=Syaiful Muflichin Purnama
+email=sylpurnama@polteksimasberau.ac.id
+
+about=GeoMine Intelligence is an open-source QGIS plugin designed to support mine reclamation monitoring, revegetation assessment, and environmental change analysis using geospatial data and remote sensing.
+
+    Key features:
+    - Spectral index calculation for NDVI, EVI, SAVI, NDMI, NDRE, and BSI.
+    - Satellite imagery analysis, including Sentinel-2 and Landsat workflows.
+    - Cloud and shadow masking using satellite quality bands or custom masks.
+    - Temporal image compositing and vegetation change mapping.
+    - Reclamation block-level pixel statistics, trends, target attainment, and follow-up priorities.
+    - Field sample plot assessment, including survival, stems per hectare, plant health, and species information.
+    - Configurable weighted scoring profiles.
+    - HTML and CSV reporting.
+    - Integration with the QGIS Processing Toolbox, including batch processing and Graphical Modeler workflows.
+
+    Requirements:
+    - QGIS 3.40 or newer.
+    - GDAL and NumPy available through the QGIS environment.
+
+    Bundled scoring profiles are illustrative examples or templates. Users must configure thresholds and weights using the applicable regulations or permit requirements and verify them against official documents. Remote-sensing and scoring results are screening indicators; they do not independently establish ecological reclamation success or regulatory compliance and do not replace field verification. Synthetic sample data are included for testing.
+
+    Licence: GPL-2.0-or-later
+
+tracker=https://github.com/sylpurnama/GeoMine_Intelligence/issues
+repository=https://github.com/sylpurnama/GeoMine_Intelligence
+homepage=https://github.com/sylpurnama/GeoMine_Intelligence
+category=Raster
+icon=resources/icons/geomine.svg
+experimental=True
+deprecated=False
+server=False
+tags=mining,reclamation,revegetation,remote sensing,environmental monitoring,NDVI,vegetation,Sentinel-2,Landsat,UAV,change detection
+hasProcessingProvider=yes
+
+changelog=
+  0.7.0 - Processing algorithms for spectral analysis, cloud masking, temporal composites, change mapping, reclamation block analytics, field plot assessment, configurable scoring, and HTML/CSV reporting.
